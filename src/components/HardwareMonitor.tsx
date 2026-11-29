@@ -77,6 +77,7 @@ export function HardwareMonitor({
   serialLastRaw,
   onSerialConnect,
   onSerialDisconnect,
+  onSerialSendCommand,
 }: {
   payload: HardwarePayload;
   state: SystemState;
@@ -89,6 +90,7 @@ export function HardwareMonitor({
   serialLastRaw: string;
   onSerialConnect: () => void;
   onSerialDisconnect: () => void;
+  onSerialSendCommand?: (data: object) => Promise<boolean>;
 }) {
   const { t, lang } = useLang();
   const [showSettings, setShowSettings] = useState(false);
@@ -190,6 +192,7 @@ export function HardwareMonitor({
           lastRaw={serialLastRaw}
           onConnect={onSerialConnect}
           onDisconnect={onSerialDisconnect}
+          onSendCommand={onSerialSendCommand}
         />
       </div>
 

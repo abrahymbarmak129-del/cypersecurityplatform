@@ -4,7 +4,8 @@
 // الوصف (AR): يعرض زر "اتصل بـ ESP32" / "قطع الاتصال" مع مؤشر حالة اتصال واضح (غير متصل / جاري الاتصال / متصل / خطأ)، ومعدل البود، وآخر قراءة مستشعر ESP32 وآخر رسالة خام. مصمم للجلوس داخل لوح مراقبة الهاردوير.
 // ============================================================================
 
-import { Usb, Loader2, AlertCircle, CheckCircle2, Unplug, Activity } from "lucide-react";
+import { useState } from "react";
+import { Usb, Loader2, AlertCircle, CheckCircle2, Unplug, Activity, Send } from "lucide-react";
 import type { Esp32SerialData, SerialStatus } from "../lib/types";
 import { useLang } from "../i18n";
 
@@ -31,6 +32,7 @@ export function SerialConnection({
   lastRaw,
   onConnect,
   onDisconnect,
+  onSendCommand,
 }: {
   status: SerialStatus;
   isSupported: boolean;
@@ -39,11 +41,28 @@ export function SerialConnection({
   lastRaw: string;
   onConnect: () => void;
   onDisconnect: () => void;
+  onSendCommand?: (data: object) => Promise<boolean>;
 }) {
   const { t } = useLang();
   const cfg = STATUS_CONFIG[status];
   const isConnected = status === "connected";
   const isConnecting = status === "connecting";
+  const [sending, setSending] = useState(false);
+  const [sendFeedback, setSendFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  /* Title: Send Test Command Handler | معالج إرسال أمر اختبار
+     Description (EN): Sends a test JSON command ({"cmd":"ping"}) to the ESP32 and shows a success/failure indicator for 2.5s.
+     الوصف (AR): يرسل أمر JSON اختبار ({"cmd":"ping"}) إلى ESP32 ويُظهر مؤشر نجاح/فشل لمدة 2.5 ثانية.
+  */
+  const handleSend = async () => {
+    if (!onSendCommand || sending) return;
+    setSending(true);
+    setSendFeedback(null);
+    const ok = await onSendCommand({ cmd: "ping", ts: Date.now() });
+    setSending(false);
+    setSendFeedback({ ok, text: ok ? t("serial.commandSent") : t("serial.sendError") });
+    setTimeout(() => setSendFeedback(null), 2500);
+  };
 
   return (
     <div className="rounded-lg border border-cyan-500/20 bg-[#05080f] p-3">
@@ -99,6 +118,33 @@ export function SerialConnection({
         )}
         {isConnected ? t("serial.disconnect") : t("serial.connect")}
       </button>
+
+      {/* Manual send-command test button (only when connected) */}
+      {isConnected && onSendCommand && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={sending}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/40 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 transition-all duration-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+            {t("serial.sendCommand")}
+          </button>
+          {sendFeedback && (
+            <div
+              dir="ltr"
+              className={`mt-1.5 rounded border px-2 py-1 text-[10px] font-mono-cyber ${
+                sendFeedback.ok
+                  ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-300"
+                  : "border-rose-500/20 bg-rose-500/5 text-rose-300"
+              }`}
+            >
+              {sendFeedback.ok ? `{"cmd":"ping"}` : sendFeedback.text}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Live ESP32 data (only when connected or data exists) */}
       {status === "connected" && (

@@ -10,6 +10,7 @@ import { ATTACK_CATALOG } from "../lib/attacks";
 import type { AttackCatalogEntry, Esp32SerialData } from "../lib/types";
 import { useAttackSimulation } from "../hooks/useAttackSimulation";
 import { useSerial } from "../hooks/useSerial";
+import { stateToLed, stateToBuzzer, stateToLcdLine } from "../lib/hardware";
 import { CyberPanel, ToggleSwitch, CyberButton, Badge } from "./ui";
 import { TerminalFeed } from "./TerminalFeed";
 import { HardwareMonitor } from "./HardwareMonitor";
@@ -114,6 +115,39 @@ export function AttackSimulator() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serial.isSupported]);
+
+  /* Title: Auto-Send Hardware State to ESP32 | إرسال حالة الهاردوير تلقائيًا إلى ESP32
+     Description (EN): Whenever the system state (idle/protected/breached) changes AND a serial connection is open, builds a JSON command with led/buzzer/lcd/state and writes it to the ESP32 so the real LED, buzzer, and LCD reflect the simulation. Logs the sent command and any failure.
+     الوصف (AR): كلما تغيرت حالة النظام (استعداد/محمي/مخترق) وكان هناك اتصال تسلسلي مفتوح، يبني أمر JSON مع led/buzzer/lcd/state ويكتبه إلى ESP32 ليعكس LED والجرس وLCD الحقيقية المحاكاة. يسجل الأمر المُرسل وأي فشل.
+  */
+  const prevStateRef = useRef(sim.systemState);
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    prevStateRef.current = sim.systemState;
+    if (prev === sim.systemState) return;
+    if (serial.status !== "connected") return;
+
+    const command = {
+      led: stateToLed(sim.systemState),
+      buzzer: stateToBuzzer(sim.systemState),
+      lcd: stateToLcdLine(sim.systemState, lang),
+      state: sim.systemState,
+      ts: Date.now(),
+    };
+
+    serial.sendCommand(command).then((ok) => {
+      if (ok) {
+        sim.appendLog(
+          "info",
+          `${t("serial.autoSent")} ${JSON.stringify(command)}`,
+          `${t("serial.autoSent")} ${JSON.stringify(command)}`
+        );
+      } else {
+        sim.appendLog("warning", t("serial.sendErrorLog"), t("serial.sendErrorLog"));
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim.systemState, serial.status]);
 
   /* Title: Pick Localized Field | اختيار الحقل المحلي
      Description (EN): Helper to pick the English or Arabic field of a catalog entry based on the active language.
@@ -293,6 +327,7 @@ export function AttackSimulator() {
               serialLastRaw={serial.lastRaw}
               onSerialConnect={serial.connect}
               onSerialDisconnect={serial.disconnect}
+              onSerialSendCommand={serial.sendCommand}
             />
           </div>
         </div>

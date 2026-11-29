@@ -175,6 +175,12 @@ const DICT: Record<string, { en: string; ar: string }> = {
   "serial.connectError": { en: "Serial connection error:", ar: "خطأ في الاتصال التسلسلي:" },
   "serial.readError": { en: "Serial read error:", ar: "خطأ في القراءة التسلسلية:" },
   "serial.notSupportedLog": { en: "Web Serial API is not supported in this browser. Use Chrome or Edge over HTTPS.", ar: "واجهة Web Serial غير مدعومة في هذا المتصفح. استخدم Chrome أو Edge عبر HTTPS." },
+  "serial.sendCommand": { en: "Send Test Command", ar: "إرسال أمر اختبار" },
+  "serial.commandSent": { en: "Command sent to ESP32:", ar: "أُرسل الأمر إلى ESP32:" },
+  "serial.sendError": { en: "Failed to send command to ESP32", ar: "فشل إرسال الأمر إلى ESP32" },
+  "serial.autoSent": { en: "Auto-sent hardware state to ESP32:", ar: "أُرسلت حالة الهاردوير تلقائيًا إلى ESP32:" },
+  "serial.sendErrorLog": { en: "Failed to send hardware state to ESP32", ar: "فشل إرسال حالة الهاردوير إلى ESP32" },
+  "serial.stateCommand": { en: "Hardware state command", ar: "أمر حالة الهاردوير" },
 };
 
 /* Title: Language Context Type | نوع سياق اللغة
