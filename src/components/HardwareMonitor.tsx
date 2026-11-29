@@ -6,8 +6,9 @@
 
 import { useState } from "react";
 import { Volume2, VolumeX, Activity, Cpu, Wifi, Gauge, Webhook, Settings2, MonitorSmartphone } from "lucide-react";
-import type { HardwarePayload, SystemState } from "../lib/types";
+import type { Esp32SerialData, HardwarePayload, SerialStatus, SystemState } from "../lib/types";
 import { CyberPanel, Badge } from "./ui";
+import { SerialConnection } from "./SerialConnection";
 import { useLang } from "../i18n";
 
 /* Title: LED Indicator | مؤشر LED
@@ -69,11 +70,25 @@ export function HardwareMonitor({
   state,
   endpointUrl,
   onEndpointChange,
+  serialStatus,
+  serialIsSupported,
+  serialErrorMessage,
+  serialLastData,
+  serialLastRaw,
+  onSerialConnect,
+  onSerialDisconnect,
 }: {
   payload: HardwarePayload;
   state: SystemState;
   endpointUrl: string;
   onEndpointChange: (url: string) => void;
+  serialStatus: SerialStatus;
+  serialIsSupported: boolean;
+  serialErrorMessage: string;
+  serialLastData: Esp32SerialData | null;
+  serialLastRaw: string;
+  onSerialConnect: () => void;
+  onSerialDisconnect: () => void;
 }) {
   const { t, lang } = useLang();
   const [showSettings, setShowSettings] = useState(false);
@@ -163,6 +178,19 @@ export function HardwareMonitor({
           <TelemetryGauge label={t("hw.cpuLoad")} value={payload.sensorReadings.cpuLoad} icon={<Cpu className="h-3 w-3" />} unit="%" />
           <TelemetryGauge label={t("hw.packetRate")} value={payload.sensorReadings.packetRate / 100} icon={<Activity className="h-3 w-3" />} unit="kpps" />
         </div>
+      </div>
+
+      {/* ESP32 Serial Connection | اتصال ESP32 التسلسلي */}
+      <div className="mb-4">
+        <SerialConnection
+          status={serialStatus}
+          isSupported={serialIsSupported}
+          errorMessage={serialErrorMessage}
+          lastData={serialLastData}
+          lastRaw={serialLastRaw}
+          onConnect={onSerialConnect}
+          onDisconnect={onSerialDisconnect}
+        />
       </div>
 
       {/* Endpoint config (collapsible) */}

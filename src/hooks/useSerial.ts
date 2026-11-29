@@ -112,7 +112,7 @@ export function useSerial(onData?: (data: Esp32SerialData, raw: string) => void,
       readableStreamRef.current = port.readable;
       const decoder = new TextDecoderStream();
       const lineSplitter = new LineSplitterStream();
-      const lineStream = port.readable.pipeThrough(decoder).pipeThrough(lineSplitter);
+      const lineStream = port.readable!.pipeThrough(decoder).pipeThrough(lineSplitter);
       readerRef.current = lineStream.getReader();
 
       // Read loop
