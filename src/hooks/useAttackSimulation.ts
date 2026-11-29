@@ -158,6 +158,21 @@ export function useAttackSimulation(entry: AttackCatalogEntry, speedMultiplier: 
     });
   }, [appendLog, entry, isRunning]);
 
+  /* Title: Force System State | فرض حالة النظام
+     Description (EN): Externally sets the system state (used when real ESP32 hardware reports an alert). Stops any running simulation and applies the new state so LED/buzzer/LCD update immediately.
+     الوصف (AR): يضبط حالة النظام خارجيًا (يُستخدم عندما يُبلغ هاردوير ESP32 حقيقي عن تنبيه). يوقف أي محاكاة جارية ويطبق الحالة الجديدة ليتحدث LED/الجرس/LCD فورًا.
+  */
+  const forceState = useCallback((newState: SystemState) => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (telemetryRef.current) clearInterval(telemetryRef.current);
+    timerRef.current = null;
+    telemetryRef.current = null;
+    setIsRunning(false);
+    setProgress(0);
+    setSystemState(newState);
+    setTick((tk) => tk + 1);
+  }, []);
+
   /* Title: Compute Live Hardware Payload | حساب حمولة الهاردوير الحية
      Description (EN): Derives the current hardware payload from system state and telemetry tick for the monitor panel.
      الوصف (AR): يشتق حمولة الهاردوير الحالية من حالة النظام وطابع القراءات للوح المراقبة.
@@ -187,5 +202,7 @@ export function useAttackSimulation(entry: AttackCatalogEntry, speedMultiplier: 
     tick,
     start,
     reset,
+    appendLog,
+    forceState,
   };
 }

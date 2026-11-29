@@ -4,11 +4,12 @@
 // الوصف (AR): المختبر التفاعلي الرئيسي: شبكة من 10 بطاقات هجوم، مفتاح تبديل الحماية مع الشرح، أزرار الإطلاق/إعادة الضبط، تحكم السرعة، تغذية طرفية حية، ولوح مراقبة الهاردوير الافتراضي المشترك الذي يعكس حالة النظام الحالية. كل النصوص تُعرض باللغة النشطة فقط.
 // ============================================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Play, RotateCcw, Shield, ShieldOff, Zap, Gauge, ChevronRight, Info } from "lucide-react";
 import { ATTACK_CATALOG } from "../lib/attacks";
-import type { AttackCatalogEntry } from "../lib/types";
+import type { AttackCatalogEntry, Esp32SerialData } from "../lib/types";
 import { useAttackSimulation } from "../hooks/useAttackSimulation";
+import { useSerial } from "../hooks/useSerial";
 import { CyberPanel, ToggleSwitch, CyberButton, Badge } from "./ui";
 import { TerminalFeed } from "./TerminalFeed";
 import { HardwareMonitor } from "./HardwareMonitor";
@@ -34,6 +35,85 @@ export function AttackSimulator() {
   const [endpointUrl, setEndpointUrl] = useState("http://192.168.1.100/hardware-state");
 
   const sim = useAttackSimulation(selected, speed, endpointUrl, lang);
+
+  /* Title: ESP32 Serial Data Handler | معالج بيانات ESP32 التسلسلية
+     Description (EN): Called whenever a parsed JSON message arrives from the ESP32. If "alert" is true, logs a danger entry and forces the system into the breached state so the LED/buzzer/LCD reflect the real hardware alert. Logs every JSON message for visibility.
+     الوصف (AR): يُستدعى كلما وصلت رسالة JSON محلّلة من ESP32. إذا كان "alert" صحيحًا، يسجل سجل خطأ ويجبر النظام على الدخول في حالة الاختراق ليعكس LED/الجرس/LCD تنبيه الهاردوير الحقيقي. يسجل كل رسالة JSON للوضوح.
+  */
+  const handleSerialData = useCallback(
+    (data: Esp32SerialData, raw: string) => {
+      // Log the JSON message
+      sim.appendLog("info", `${t("serial.jsonReceived")} ${raw}`, `${t("serial.jsonReceived")} ${raw}`);
+
+      // If the ESP32 flags an alert, trigger the breach state
+      if (data.alert) {
+        const sensorVal = data.sensor != null ? data.sensor : 0;
+        sim.appendLog(
+          "danger",
+          `${t("serial.alertTriggered")} ${sensorVal}`,
+          `${t("serial.alertTriggered")} ${sensorVal}`
+        );
+        sim.forceState("breached");
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, lang, selected]
+  );
+
+  /* Title: ESP32 Raw Line Handler | معالج الأسطر الخام من ESP32
+     Description (EN): Called for every line read from the serial port. Non-JSON lines are logged as raw text so the user sees all ESP32 output.
+     الوصف (AR): يُستدعى لكل سطر يُقرأ من المنفذ التسلسلي. الأسطر غير JSON تُسجل كنص خام ليرى المستخدم كل مخرجات ESP32.
+  */
+  const handleSerialRaw = useCallback(
+    (raw: string) => {
+      // Only log non-JSON lines here; JSON lines are handled in handleSerialData
+      try {
+        JSON.parse(raw);
+        // It's valid JSON — already logged in handleSerialData
+      } catch {
+        sim.appendLog("info", `${t("serial.rawReceived")} ${raw}`, `${t("serial.rawReceived")} ${raw}`);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, lang]
+  );
+
+  const serial = useSerial(handleSerialData, handleSerialRaw);
+
+  /* Title: Log Serial Connection Events | تسجيل أحداث اتصال المنفذ التسلسلي
+     Description (EN): Watches the serial status and logs connect/disconnect/error transitions into the simulation terminal so the user has a full audit trail.
+     الوصف (AR): يراقب حالة المنفذ التسلسلي ويسجل انتقالات الاتصال/القطع/الخطأ في طرفية المحاكاة ليكون لدى المستخدم سجل تدقيق كامل.
+  */
+  const prevStatusRef = useRef(serial.status);
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    if (prev === serial.status) return;
+    prevStatusRef.current = serial.status;
+
+    if (serial.status === "connected" && prev !== "connected") {
+      sim.appendLog("success", t("serial.opened"), t("serial.opened"));
+    } else if (serial.status === "disconnected" && prev === "connected") {
+      sim.appendLog("info", t("serial.closed"), t("serial.closed"));
+    } else if (serial.status === "error") {
+      sim.appendLog("danger", `${t("serial.connectError")} ${serial.errorMessage}`, `${t("serial.connectError")} ${serial.errorMessage}`);
+    } else if (serial.status === "connecting") {
+      // Optional: could log connecting, but keep terminal focused
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serial.status, serial.errorMessage]);
+
+  /* Title: Log Unsupported Browser | تسجيل متصفح غير مدعوم
+     Description (EN): If Web Serial is not supported, log a one-time warning so the user understands why Connect is disabled.
+     الوصف (AR): إذا لم تكن Web Serial مدعومة، يسجل تحذيرًا لمرة واحدة ليفهم المستخدم لماذا زر الاتصال معطّل.
+  */
+  const loggedUnsupportedRef = useRef(false);
+  useEffect(() => {
+    if (!serial.isSupported && !loggedUnsupportedRef.current) {
+      loggedUnsupportedRef.current = true;
+      sim.appendLog("warning", t("serial.notSupportedLog"), t("serial.notSupportedLog"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serial.isSupported]);
 
   /* Title: Pick Localized Field | اختيار الحقل المحلي
      Description (EN): Helper to pick the English or Arabic field of a catalog entry based on the active language.
@@ -206,6 +286,13 @@ export function AttackSimulator() {
               state={sim.systemState}
               endpointUrl={endpointUrl}
               onEndpointChange={setEndpointUrl}
+              serialStatus={serial.status}
+              serialIsSupported={serial.isSupported}
+              serialErrorMessage={serial.errorMessage}
+              serialLastData={serial.lastData}
+              serialLastRaw={serial.lastRaw}
+              onSerialConnect={serial.connect}
+              onSerialDisconnect={serial.disconnect}
             />
           </div>
         </div>

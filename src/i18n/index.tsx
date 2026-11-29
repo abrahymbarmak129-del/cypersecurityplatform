@@ -153,6 +153,28 @@ const DICT: Record<string, { en: string; ar: string }> = {
   // Common
   "common.on": { en: "ON", ar: "يعمل" },
   "common.off": { en: "OFF", ar: "متوقف" },
+
+  // Serial / ESP32 connection
+  "serial.title": { en: "ESP32 Serial Connection", ar: "اتصال ESP32 التسلسلي" },
+  "serial.connect": { en: "Connect ESP32", ar: "اتصل بـ ESP32" },
+  "serial.disconnect": { en: "Disconnect", ar: "قطع الاتصال" },
+  "serial.disconnected": { en: "Disconnected", ar: "غير متصل" },
+  "serial.connecting": { en: "Connecting...", ar: "جاري الاتصال..." },
+  "serial.connected": { en: "Connected", ar: "متصل" },
+  "serial.error": { en: "Connection Error", ar: "خطأ اتصال" },
+  "serial.unsupported": { en: "Web Serial API not supported in this browser", ar: "واجهة Web Serial غير مدعومة في هذا المتصفح" },
+  "serial.baud": { en: "Baud Rate", ar: "معدل البود" },
+  "serial.sensor": { en: "ESP32 Sensor", ar: "مستشعر ESP32" },
+  "serial.lastMessage": { en: "Last Message", ar: "آخر رسالة" },
+  "serial.noData": { en: "No data received yet", ar: "لم تُستقبل بيانات بعد" },
+  "serial.alertTriggered": { en: "ESP32 ALERT triggered — sensor value:", ar: "تنبيه ESP32 نشط — قيمة المستشعر:" },
+  "serial.jsonReceived": { en: "ESP32 JSON:", ar: "JSON من ESP32:" },
+  "serial.rawReceived": { en: "ESP32 raw:", ar: "نص خام من ESP32:" },
+  "serial.opened": { en: "Serial port opened at 115200 baud. Listening for ESP32 data...", ar: "فُتح المنفذ التسلسلي بمعدل 115200 بود. في انتظار بيانات ESP32..." },
+  "serial.closed": { en: "Serial port closed.", ar: "تم إغلاق المنفذ التسلسلي." },
+  "serial.connectError": { en: "Serial connection error:", ar: "خطأ في الاتصال التسلسلي:" },
+  "serial.readError": { en: "Serial read error:", ar: "خطأ في القراءة التسلسلية:" },
+  "serial.notSupportedLog": { en: "Web Serial API is not supported in this browser. Use Chrome or Edge over HTTPS.", ar: "واجهة Web Serial غير مدعومة في هذا المتصفح. استخدم Chrome أو Edge عبر HTTPS." },
 };
 
 /* Title: Language Context Type | نوع سياق اللغة

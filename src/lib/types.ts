@@ -89,6 +89,22 @@ export interface AttackCatalogEntry {
   successMessageAr: string;
 }
 
+/* Title: Serial Connection Status | حالة اتصال المنفذ التسلسلي
+   Description (EN): The lifecycle states of a Web Serial connection to the ESP32: disconnected, connecting, connected, or error.
+   الوصف (AR): حالات دورة حياة اتصال Web Serial بـ ESP32: غير متصل، جاري الاتصال، متصل، أو خطأ.
+*/
+export type SerialStatus = "disconnected" | "connecting" | "connected" | "error";
+
+/* Title: ESP32 Serial Data | بيانات المنفذ التسلسلي من ESP32
+   Description (EN): Parsed JSON payload received from the ESP32 over serial. "sensor" is a raw sensor reading, "alert" flags a security breach, and arbitrary extra fields are preserved.
+   الوصف (AR): حمولة JSON محلّلة مستلمة من ESP32 عبر المنفذ التسلسلي. "sensor" قراءة مستشعر خام، "alert" يُعلم باختراق أمني، وتُحفظ الحقول الإضافية.
+*/
+export interface Esp32SerialData {
+  sensor?: number;
+  alert?: boolean;
+  [key: string]: unknown;
+}
+
 /* Title: Crypto Algorithm ID | معرّف خوارزمية التشفير
    Description (EN): Union of the 6 supported cryptography algorithm identifiers.
    الوصف (AR): اتحاد لمعرّفات خوارزميات التشفير الست المدعومة.
