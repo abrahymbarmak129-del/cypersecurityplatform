@@ -10,10 +10,12 @@ import { ATTACK_CATALOG } from "../lib/attacks";
 import type { AttackCatalogEntry, Esp32SerialData } from "../lib/types";
 import { useAttackSimulation } from "../hooks/useAttackSimulation";
 import { useSerial } from "../hooks/useSerial";
+import { useEsp32Telemetry } from "../hooks/useEsp32Telemetry";
 import { stateToLed, stateToBuzzer, stateToLcdLine } from "../lib/hardware";
 import { CyberPanel, ToggleSwitch, CyberButton, Badge } from "./ui";
 import { TerminalFeed } from "./TerminalFeed";
 import { HardwareMonitor } from "./HardwareMonitor";
+import { Esp32TelemetryPanel, useTelemetryHistory } from "./Esp32TelemetryPanel";
 import { useLang } from "../i18n";
 
 /* Title: Icon Map | خريطة الأيقونات
@@ -34,6 +36,7 @@ export function AttackSimulator() {
   const [selected, setSelected] = useState<AttackCatalogEntry>(ATTACK_CATALOG[0]);
   const [speed, setSpeed] = useState(3); // 3x default for faster testing
   const [endpointUrl, setEndpointUrl] = useState("http://192.168.1.100/hardware-state");
+  const [telemetryEndpoint, setTelemetryEndpoint] = useState("");
 
   const sim = useAttackSimulation(selected, speed, endpointUrl, lang);
 
@@ -80,6 +83,24 @@ export function AttackSimulator() {
   );
 
   const serial = useSerial(handleSerialData, handleSerialRaw);
+
+  /* Title: ESP32 Telemetry Alert Handler | معالج تنبيه قياسات ESP32
+     Description (EN): Fired when a live telemetry reading crosses the alert threshold. Logs a danger entry and forces the breached state so the simulation, virtual hardware panel, and any connected ESP32 all respond — without breaking the educational simulation loop.
+     الوصف (AR): يُطلق عندما تعبر قراءة قياس حية عتبة التنبيه. يسجل سجل خطأ ويجبر حالة الاختراق لتفاعل المحاكاة ولوح الهاردوير الافتراضي وأي ESP32 متصل — دون كسر حلقة المحاكاة التعليمية.
+  */
+  const handleTelemetryAlert = useCallback(() => {
+    sim.appendLog("danger", t("telemetry.alertOn"), t("telemetry.alertOn"));
+    sim.forceState("breached");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t, lang]);
+
+  const telemetry = useEsp32Telemetry({
+    serialStatus: serial.status,
+    serialData: serial.lastData,
+    httpEndpoint: telemetryEndpoint,
+    onAlert: handleTelemetryAlert,
+  });
+  const telemetryHistory = useTelemetryHistory(telemetry.latest);
 
   /* Title: Log Serial Connection Events | تسجيل أحداث اتصال المنفذ التسلسلي
      Description (EN): Watches the serial status and logs connect/disconnect/error transitions into the simulation terminal so the user has a full audit trail.
@@ -312,9 +333,9 @@ export function AttackSimulator() {
           </CyberPanel>
         </div>
 
-        {/* Right: hardware monitor */}
+        {/* Right: hardware monitor + live telemetry */}
         <div className="lg:col-span-1">
-          <div className="lg:sticky lg:top-20">
+          <div className="space-y-6 lg:sticky lg:top-20">
             <HardwareMonitor
               payload={sim.hardwarePayload}
               state={sim.systemState}
@@ -328,6 +349,15 @@ export function AttackSimulator() {
               onSerialConnect={serial.connect}
               onSerialDisconnect={serial.disconnect}
               onSerialSendCommand={serial.sendCommand}
+            />
+            <Esp32TelemetryPanel
+              latest={telemetry.latest}
+              alertActive={telemetry.alertActive}
+              serialStatus={serial.status}
+              httpEndpoint={telemetryEndpoint}
+              onHttpEndpointChange={setTelemetryEndpoint}
+              httpError={telemetry.httpError}
+              history={telemetryHistory}
             />
           </div>
         </div>

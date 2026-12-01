@@ -181,6 +181,27 @@ const DICT: Record<string, { en: string; ar: string }> = {
   "serial.autoSent": { en: "Auto-sent hardware state to ESP32:", ar: "أُرسلت حالة الهاردوير تلقائيًا إلى ESP32:" },
   "serial.sendErrorLog": { en: "Failed to send hardware state to ESP32", ar: "فشل إرسال حالة الهاردوير إلى ESP32" },
   "serial.stateCommand": { en: "Hardware state command", ar: "أمر حالة الهاردوير" },
+
+  // ESP32 live telemetry panel | لوح قياسات ESP32 الحية
+  "telemetry.title": { en: "ESP32 Live Telemetry", ar: "قياسات ESP32 الحية" },
+  "telemetry.subtitle": { en: "Live hardware readings via Web Serial or HTTP", ar: "قراءات الهاردوير الحية عبر Web Serial أو HTTP" },
+  "telemetry.source": { en: "Source", ar: "المصدر" },
+  "telemetry.sourceSerial": { en: "Serial", ar: "السيريال" },
+  "telemetry.sourceHttp": { en: "HTTP", ar: "HTTP" },
+  "telemetry.sourceMock": { en: "Demo data", ar: "بيانات تجريبية" },
+  "telemetry.sensorPin": { en: "Sensor Pin", ar: "منفذ الحساس" },
+  "telemetry.sensorValue": { en: "Sensor Value", ar: "قيمة الحساس" },
+  "telemetry.alertStatus": { en: "Alert Status", ar: "حالة التنبيه" },
+  "telemetry.alertOn": { en: "ALERT TRIGGERED", ar: "تم تفعيل التنبيه" },
+  "telemetry.alertOff": { en: "Normal", ar: "طبيعي" },
+  "telemetry.receivedAt": { en: "Received", ar: "وقت الاستلام" },
+  "telemetry.history": { en: "Recent Readings", ar: "القراءات الأخيرة" },
+  "telemetry.httpEndpoint": { en: "HTTP Telemetry Endpoint", ar: "نقطة قياسات HTTP" },
+  "telemetry.httpPlaceholder": { en: "http://192.168.1.50/telemetry", ar: "http://192.168.1.50/telemetry" },
+  "telemetry.httpNote": { en: "Optional: poll a local/cloud endpoint for JSON readings. Leave empty to use Serial or demo data.", ar: "اختياري: استطلع نقطة محلية/سحابية لقراءات JSON. اتركها فارغة لاستخدام السيريال أو البيانات التجريبية." },
+  "telemetry.httpError": { en: "HTTP fetch error", ar: "خطأ في جلب HTTP" },
+  "telemetry.payloadFormat": { en: "Expected payload", ar: "الحمولة المتوقعة" },
+  "telemetry.mockNote": { en: "No device connected — showing demo data", ar: "لا يوجد جهاز متصل — تُعرض بيانات تجريبية" },
 };
 
 /* Title: Language Context Type | نوع سياق اللغة

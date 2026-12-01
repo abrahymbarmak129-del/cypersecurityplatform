@@ -105,6 +105,18 @@ export interface Esp32SerialData {
   [key: string]: unknown;
 }
 
+/* Title: ESP32 Telemetry Reading | قراءة قياس من ESP32
+   Description (EN): A single normalized hardware telemetry reading received from the ESP32 over Web Serial, polled from an HTTP endpoint, or generated as demo data. Mirrors the payload shape {"sensor":"34","sensorValue":number,"alertTriggered":boolean}.
+   الوصف (AR): قراءة قياس واحدة مُوحّدة مستلمة من ESP32 عبر Web Serial أو بالاستقصاء من نقطة HTTP أو مُولّدة كبيانات تجريبية. تطابق شكل الحمولة {"sensor":"34","sensorValue":number,"alertTriggered":boolean}.
+*/
+export interface Esp32Telemetry {
+  sensor: string;
+  sensorValue: number;
+  alertTriggered: boolean;
+  receivedAt: string;
+  source: "serial" | "http" | "mock";
+}
+
 /* Title: Crypto Algorithm ID | معرّف خوارزمية التشفير
    Description (EN): Union of the 6 supported cryptography algorithm identifiers.
    الوصف (AR): اتحاد لمعرّفات خوارزميات التشفير الست المدعومة.
