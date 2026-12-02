@@ -153,6 +153,8 @@ export function AttackSimulator() {
       buzzer: stateToBuzzer(sim.systemState),
       lcd: stateToLcdLine(sim.systemState, lang),
       state: sim.systemState,
+      attack: selected.nameEn,
+      detail: lang === "ar" ? selected.shortDescAr : selected.shortDescEn,
       ts: Date.now(),
     };
 
